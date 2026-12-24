@@ -1,0 +1,14 @@
+name: cache-restore-probe
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/probe
+          key: probe-cache-key
+      - run: echo "cache-hit=${{ steps.cache.outputs.cache-hit }}"; cat ~/.cache/probe/data.txt || echo NO_CACHE_CONTENT
