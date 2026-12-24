@@ -1,0 +1,23 @@
+name: called-external
+on:
+  workflow_call:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  external-probe:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: Iv23lilZ26qxcLC9jRAM
+      - name: List installation repositories
+        env:
+          TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          echo "external token exchange succeeded"
+          curl -s -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/installation/repositories | python3 -c "import sys,json; d=json.load(sys.stdin); print([r['full_name'] for r in d.get('repositories',[])])"
